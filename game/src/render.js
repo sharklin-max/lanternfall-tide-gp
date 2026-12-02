@@ -171,6 +171,7 @@ function drawTrack(ctx, G) {
     ctx.stroke();
   }
   drawFinishLine(ctx, G);
+  drawPitBox(ctx, G);
   drawTidePools(ctx, G);
   drawPickups(ctx, G);
 }
@@ -225,6 +226,25 @@ function drawFinishLine(ctx, G) {
     ctx.strokeRect(-13, -8, 26, 16);
     ctx.restore();
   }
+}
+
+function drawPitBox(ctx, G) {
+  const p = sampleAt(G.track, -8);
+  const px = p.x + p.nx * (G.track.roadHalf + 30);
+  const py = p.y + p.ny * (G.track.roadHalf + 30);
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.rotate(Math.atan2(p.ty, p.tx));
+  ctx.fillStyle = 'rgba(20,60,40,0.92)';
+  roundRect(ctx, -30, -17, 60, 34, 6);
+  ctx.fill();
+  ctx.strokeStyle = '#7fe07a';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+  text(ctx, 'PIT +', px, py + 1, 12, '#b8ffc0', 'center', 900);
 }
 
 function drawTidePools(ctx, G) {
@@ -476,6 +496,9 @@ function drawHud(ctx, G) {
   const tidePct = Math.round(G.tideLevel * 100);
   text(ctx, 'TIDE ' + tidePct + '%' + (G.tideLevel > 0.45 ? ' FLOODED!' : ' rising…'), x, 252, 13, G.tideLevel > 0.45 ? '#7fd4ff' : '#9fc6da', 'left', 800);
   text(ctx, 'DRIFT ' + Math.round(player.driftScore).toLocaleString('en-US') + ' pts', x + 150, 252, 13, '#ffb4d9', 'left', 800);
+  if (G.slipstream > 0.05) {
+    text(ctx, '≋ SLIPSTREAM ' + Math.round(G.slipstream * 100) + '%', x + 150, 104, 12.5, '#7fd4ff', 'left', 900);
+  }
   // Timing tower.
   text(ctx, 'TIMING TOWER', x, 276, 12, '#9fc6da', 'left', 900);
   order.forEach((car, i) => {
@@ -620,7 +643,8 @@ function drawTitleScreen(ctx, G) {
   text(ctx, 'Wins ' + G.profile.wins + ' · Podiums ' + G.profile.podiums + ' · Laps ' + G.profile.laps, x, 380, 13.5, '#f4ecd8', 'left', 700);
   text(ctx, 'Medals ' + G.profile.medals.length + ' / ' + MEDALS.length + ' · Cars owned ' + G.profile.owned.length + ' / ' + CARS.length, x, 402, 13.5, '#f4ecd8', 'left', 700);
   text(ctx, 'Credits ' + G.profile.credits + ' cr', x, 424, 13.5, '#ffd166', 'left', 800);
-  text(ctx, 'Beam charges lantern · tide floods corners', x, 450, 11.5, '#7d9db0', 'left', 600);
+  const nextContract = CONTRACTS.find((c) => !G.profile.contractsDone.includes(c.id));
+  text(ctx, nextContract ? 'Contract: ' + nextContract.name + ' — ' + nextContract.how + ' (+' + nextContract.reward + ' cr)' : 'All 6 harbour contracts complete ★', x, 450, 11.5, '#7fe0c3', 'left', 700);
 }
 
 function drawGarageScreen(ctx, G) {

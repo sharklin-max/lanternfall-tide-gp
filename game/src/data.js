@@ -151,6 +151,15 @@ const PICKUPS = [
   { id: 'coin', name: 'Harbour coin', colour: '#ffe9a8', glyph: 'c' },
 ];
 
+const CONTRACTS = [
+  { id: 'night-win', name: 'Night Keeper', how: 'Win a Lantern Night race', reward: 500 },
+  { id: 'drift-5k', name: 'Smoke Contract', how: 'Score 5,000 drift points in one race', reward: 400 },
+  { id: 'beam-3', name: 'Beam Contract', how: 'Fire 3 lantern surges in one race', reward: 450 },
+  { id: 'clean-podium', name: 'Clean Contract', how: 'Podium with under 10% damage', reward: 550 },
+  { id: 'tide-win', name: 'Tide Contract', how: 'Win with the tide flooded at the finish', reward: 600 },
+  { id: 'ghost-beat', name: 'Ghost Contract', how: 'Set a new best lap on any circuit', reward: 350 },
+];
+
 const CHAMPIONSHIP_ROUNDS = ['wick', 'salt', 'gull', 'ember', 'glacier', 'crown'];
 const POINTS_TABLE = [25, 18, 15, 12, 10, 8, 6, 4];
 

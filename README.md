@@ -35,9 +35,10 @@ Open `game/index.html` in desktop Chrome. No build step, no network.
   with points table, Drift Trial scoring
 - Garage: 5 upgrade lines × 5 tiers (engine, tires, nitro, lantern coil,
   hull plating), credits earned by racing
-- 18 medals, local best laps per circuit, pickups (nitro, repair, lantern
-  oil, harbour coins), sector timing, timing tower, synthesised engine /
-  drift / bell audio with no audio files
+- 18 medals, 6 paid harbour contracts, slipstream drafting, a pit box by
+  the finish line for hull repairs, local best laps per circuit, pickups
+  (nitro, repair, lantern oil, harbour coins), sector timing with deltas,
+  timing tower, synthesised engine / drift / bell audio with no audio files
 
 ## Structure
 

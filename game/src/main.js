@@ -19,7 +19,7 @@ function defaultProfile() {
     credits: 600, owned: ['moth'], selectedCarId: 'moth',
     upgrades: { engine: 0, tires: 0, nitro: 0, lantern: 0, hull: 0 },
     medals: [], best: {}, ghost: {}, wins: 0, podiums: 0, races: 0,
-    laps: 0, surges: 0, circuitsRaced: [],
+    laps: 0, surges: 0, circuitsRaced: [], contractsDone: [],
   };
 }
 
@@ -76,6 +76,9 @@ const G = {
   scenery: null,
   sceneryFor: '',
   finishedHandled: false,
+  slipstream: 0,
+  surgesThisRace: 0,
+  sectorBest: [null, null, null],
 };
 
 Object.defineProperties(G, {
@@ -173,6 +176,9 @@ function startRace(options) {
   G.beamAngle = -0.6;
   G.tideLevel = 0.15;
   G.finishedHandled = false;
+  G.slipstream = 0;
+  G.surgesThisRace = 0;
+  G.sectorBest = [null, null, null];
   G.wasLast = G.cars.length > 1;
   G.beamChargedOnce = false;
   G.driftBestChain = 0;
@@ -208,6 +214,7 @@ function trySurge() {
     G.surgeTimer = 0.9 + player.lantern * 1.5 * upgradeMultipliers().lanternMul;
     player.lantern = 0;
     G.profile.surges += 1;
+    G.surgesThisRace += 1;
     audio.surge();
     announce('LANTERN SURGE!');
     G.particles.burst(player.x, player.y, 26, '#ffd166', 130, rng);
@@ -301,11 +308,30 @@ function finishRace() {
   } else {
     creditsEarned = 350;
   }
+  let newBestLap = false;
   if (player.bestLap) {
     const prevBest = G.profile.best[G.circuit.id];
     if (!prevBest || player.bestLap < prevBest) {
       G.profile.best[G.circuit.id] = player.bestLap;
+      newBestLap = !!prevBest;
       if (prevBest) awardMedal('ghost', fresh);
+    }
+  }
+  // Harbour contracts: one-off paid objectives, claimed automatically.
+  const contractMet = {
+    'night-win': place === 1 && G.weather.id === 'night',
+    'drift-5k': player.driftScore >= 5000,
+    'beam-3': G.surgesThisRace >= 3,
+    'clean-podium': place <= 3 && player.damage < 0.1 && G.cars.length > 1,
+    'tide-win': place === 1 && G.tideLevel > 0.45,
+    'ghost-beat': newBestLap,
+  };
+  const contractsClaimed = [];
+  for (const contract of CONTRACTS) {
+    if (contractMet[contract.id] && !G.profile.contractsDone.includes(contract.id)) {
+      G.profile.contractsDone.push(contract.id);
+      creditsEarned += contract.reward;
+      contractsClaimed.push(contract.name + ' +' + contract.reward + ' cr');
     }
   }
   G.profile.credits += creditsEarned;
@@ -338,7 +364,8 @@ function finishRace() {
     subtitle: G.circuit.name + ' · ' + G.mode.name + ' · ' + G.weather.name +
       ' · best lap ' + formatTime(player.bestLap) + ' · drift ' + Math.round(player.driftScore).toLocaleString('en-US') + ' pts',
     rows,
-    footer: (champFooter ? champFooter + '   ·   ' : '') + '+' + creditsEarned + ' cr earned · balance ' + G.profile.credits + ' cr',
+    footer: (champFooter ? champFooter + '   ·   ' : '') + '+' + creditsEarned + ' cr earned · balance ' + G.profile.credits + ' cr' +
+      (contractsClaimed.length ? ' · Contract: ' + contractsClaimed.join(', ') : ''),
     newMedals: fresh,
   };
   G.screen = 'results';
@@ -397,6 +424,31 @@ function updateRace(dt) {
   }
   collideCars(dt);
   collectPickups(dt);
+  // Slipstream: tucked behind a rival, the wake pulls you along and
+  // trickle-charges nitro. Break out sideways to slingshot past.
+  G.slipstream = 0;
+  for (const car of G.cars) {
+    if (car.isPlayer) continue;
+    const dx = car.x - player.x;
+    const dy = car.y - player.y;
+    const dist = Math.hypot(dx, dy);
+    const ahead = dx * Math.cos(player.angle) + dy * Math.sin(player.angle);
+    if (dist > 26 && dist < 86 && ahead > dist * 0.82 && player.speed > 110) {
+      G.slipstream = 1 - (dist - 26) / 60;
+      player.vx += Math.cos(player.angle) * 95 * G.slipstream * dt;
+      player.vy += Math.sin(player.angle) * 95 * G.slipstream * dt;
+      player.nitro = Math.min(1, player.nitro + dt * 0.05);
+      player.slipstream += dt;
+    }
+  }
+  // Pit box beside the finish line: crawl through it to repair the hull.
+  const pit = sampleAt(G.track, -8);
+  const pitX = pit.x + pit.nx * (G.track.roadHalf + 30);
+  const pitY = pit.y + pit.ny * (G.track.roadHalf + 30);
+  if (Math.hypot(player.x - pitX, player.y - pitY) < 34 && player.speed < 150 && player.damage > 0) {
+    player.damage = Math.max(0, player.damage - dt * 0.22);
+    if (Math.random() < dt * 8) G.particles.spawn(player.x, player.y - 8, 0, -34, 0.5, 3, '#7fe07a', -30);
+  }
   // Beam charging.
   const [lx, ly] = G.circuit.beam;
   const toPlayer = Math.atan2(player.y - ly, player.x - lx);
@@ -438,6 +490,14 @@ function updateRace(dt) {
   // Lap state for everyone.
   for (const car of G.cars) {
     const event = updateLapState(G.track, car, G.totalLaps, G.raceTime);
+    if (car.isPlayer && event === 'sector') {
+      const sectorIdx = car.checkpoint;
+      const sectorTime = car.sectorTimes[car.sectorTimes.length - 1];
+      const prev = G.sectorBest[sectorIdx];
+      if (prev === null || sectorTime < prev) G.sectorBest[sectorIdx] = sectorTime;
+      announce('Sector ' + (sectorIdx + 1) + ' — ' + formatTime(sectorTime) +
+        (prev !== null ? ' (' + (sectorTime <= prev ? '▼' : '▲') + Math.abs(sectorTime - prev).toFixed(2) + ')' : ''));
+    }
     if (car.isPlayer && event === 'lap') {
       announce('Lap ' + car.lap + ' / ' + G.totalLaps + ' — ' + formatTime(car.lastLap));
       audio.bell();
