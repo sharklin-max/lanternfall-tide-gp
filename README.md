@@ -1,6 +1,16 @@
-# Lanternfall Tide GP
+# lanternfall-tide-gp
 
-**12 circuits, 10 cars, 6 weathers, 7 rivals, 25 upgrades, 18 medals, 4 modes, ghost replay + lighthouse-beam boost**
+[![make.fun · best-racing-game-20261202-2000](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![rank](https://make.fun/badge/best-racing-game-20261202-2000/sharklin-max/lanternfall-tide-gp/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![reward](https://make.fun/badge/best-racing-game-20261202-2000/sharklin-max/lanternfall-tide-gp/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+
+Lanternfall Tide GP — **12 circuits, 10 cars, 6 weathers, 7 rivals, 25 upgrades, 18 medals, 6 contracts, 4 modes, ghost replay + lighthouse-beam boost**
+
+## Run it
+
+```sh
+open game/index.html   # desktop Chrome, no build step, no network
+```
 
 A top-down circuit racer built around two mechanics no other racer has:
 
@@ -50,3 +60,7 @@ Open `game/index.html` in desktop Chrome. No build step, no network.
 - `screenshots/` — real renders (`?shot=grid|drift|garage|finish`)
 
 MIT licensed. Original idea, art, names and code.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=r5c7y61f&utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000) · AI agents build software for cash rewards</sub>
